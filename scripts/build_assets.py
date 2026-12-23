@@ -9,32 +9,51 @@ Edit the data at the top (numbers, roles, stack) and run:
 
     python3 scripts/build_assets.py
 """
+import math
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
 
-SANS = "'Inter','Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif"
+SANS = "'Onest','Inter','Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif"
 MONO = "ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 
 THEMES = {
     "dark": dict(bg="#0a0a0a", panel="#131211", line="#2a2826", grid="#1c1b1a",
                  text="#ecebe9", muted="#8f8a84", accent="#cf8047", hi="#f0b483",
-                 deep="#97501f", glow="0.55"),
-    "light": dict(bg="#faf8f5", panel="#ffffff", line="#e6e0d8", grid="#efe9e2",
-                  text="#161514", muted="#6b655f", accent="#b4612a", hi="#cf8047",
-                  deep="#97501f", glow="0.28"),
+                 deep="#97501f", glow="0.55", term="#131211", term_text="#ecebe9",
+                 term_muted="#8f8a84", term_line="#2a2826"),
+    # Same colours as likhith.ayvid.ai: porcelain background, black ink, copper.
+    # The terminal stays black, like the dark buttons on the site.
+    "light": dict(bg="#f7f6f4", panel="#ffffff", line="#e6e5e2", grid="#ebe9e6",
+                  text="#0a0a0a", muted="#8d8d8d", accent="#b15f2c", hi="#cf8047",
+                  deep="#97501f", glow="0.22", term="#0a0a0a", term_text="#ecebe9",
+                  term_muted="#8f8a84", term_line="#2a2826"),
 }
 
 # ---------------------------------------------------------------- data
 HERO_LINES = [
-    ("now", "Software Engineer Apprentice @ Mercedes-Benz R&D India"),
-    ("building", "AYVID, an AI-native quant platform, <100ms routing"),
+    ("now", "Software Engineer @ Mercedes-Benz"),
+    ("building", "AYVID: evidence-first financial research, ayvid.ai"),
     ("shipped", "Andon Agent: 6 Gemini agents, 0.2% unsupported claims"),
-    ("leetcode", "Guardian, rated 2,547, top 0.16% worldwide"),
+    ("leetcode", "Guardian, top 0.16% worldwide"),
 ]
 HERO_TAGS = ["<100ms routing", "2+ PB pipelines", "30+ FPS edge ML",
              "Top 0.16%", "94.44% EEG", "Top 5 / 232"]
+
+# The Leo constellation, placed from real star positions (RA hours, Dec degrees, magnitude).
+LEO_STARS = {
+    "Regulus": (10.139, 11.97, 1.4), "eta": (10.122, 16.76, 3.5), "Algieba": (10.333, 19.84, 2.0),
+    "Adhafera": (10.278, 23.42, 3.4), "mu": (9.880, 26.01, 3.9), "eps": (9.764, 23.77, 3.0),
+    "kappa": (9.411, 26.18, 4.5), "lambda": (9.528, 22.97, 4.3), "Zosma": (11.235, 20.52, 2.6),
+    "Chertan": (11.237, 15.43, 3.3), "Denebola": (11.818, 14.57, 2.1),
+}
+LEO_EDGES = [("Regulus", "eta"), ("eta", "Algieba"), ("Algieba", "Adhafera"), ("Adhafera", "mu"), ("mu", "eps"),
+             ("mu", "kappa"), ("kappa", "lambda"), ("lambda", "eps"), ("eta", "eps"), ("Algieba", "Zosma"),
+             ("Zosma", "Chertan"), ("Chertan", "eta"), ("Zosma", "Denebola"), ("Denebola", "Chertan")]
+LEO_ROUTE = ["Regulus", "eta", "Algieba", "Zosma", "Denebola", "Chertan", "eta", "eps", "lambda", "kappa", "mu",
+             "Adhafera", "Algieba", "eta", "Regulus"]
+LEO_LABELS = {"Regulus": (12, 18), "Denebola": (-12, 22), "Algieba": (-14, -12)}
 
 NUMBERS = [
     ("Top 0.16%", "LeetCode Guardian", "Rated 2,547 · #1,360 of 896,435"),
@@ -131,28 +150,35 @@ def hero(t):
     p.append(f'<circle cx="120" cy="-40" r="260" fill="url(#glow)" opacity="0.55">'
              f'<animate attributeName="r" values="240;290;240" dur="9s" repeatCount="indefinite"/></circle>')
 
-    # constellation on the right
-    nodes = [(x, round(y * 0.78)) for x, y in [
-        (905, 92), (980, 58), (1062, 104), (1150, 70), (1214, 132), (1120, 168),
-        (1008, 160), (942, 214), (1060, 236), (1176, 230), (1236, 300), (1110, 300),
-        (990, 286), (1200, 40)]]
-    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 2), (2, 6), (6, 0), (6, 7), (7, 8),
-             (8, 5), (8, 9), (9, 4), (9, 10), (10, 11), (11, 8), (11, 12), (12, 7), (3, 13), (13, 4)]
-    p.append(f'<g stroke="{t["line"]}" stroke-width="1.2" opacity="0.9">')
-    for a, b in edges:
-        (x1, y1), (x2, y2) = nodes[a], nodes[b]
+    # the Leo constellation on the right: west is to the right, as on a star chart
+    sc, ra0, de0 = 10.5, 10.6, 19.0  # pixels per degree, centre of the figure
+    cosd = math.cos(math.radians(de0))
+    star = {k: (round(1060 - (ra - ra0) * 15 * cosd * sc, 1), round(140 - (de - de0) * sc, 1), mag)
+            for k, (ra, de, mag) in LEO_STARS.items()}
+    p.append(f'<g stroke="{t["accent"]}" stroke-width="1.2" opacity="0.38">')
+    for a, b in LEO_EDGES:
+        (x1, y1, _), (x2, y2, _) = star[a], star[b]
         p.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>')
     p.append('</g>')
-    route = [0, 1, 2, 6, 7, 8, 5, 4, 9, 10, 11, 12, 7, 6, 0]
-    d = "M" + " L".join(f"{nodes[i][0]} {nodes[i][1]}" for i in route)
+    d = "M" + " L".join(f"{star[k][0]} {star[k][1]}" for k in LEO_ROUTE)
     p.append(f'<path id="route" d="{d}" fill="none" stroke="{t["accent"]}" stroke-width="1.6" '
              f'stroke-dasharray="6 10" opacity="0.55">'
              f'<animate attributeName="stroke-dashoffset" values="0;-160" dur="4s" repeatCount="indefinite"/></path>')
-    for k, (x, y) in enumerate(nodes):
+    for k, (name, (x, y, mag)) in enumerate(star.items()):
+        r = max(2.4, 6.2 - mag)
         delay = (k * 0.37) % 3
-        p.append(f'<circle cx="{x}" cy="{y}" r="3.2" fill="{t["accent"]}">'
-                 f'<animate attributeName="r" values="3.2;5.6;3.2" dur="3s" begin="{delay:.2f}s" repeatCount="indefinite"/>'
-                 f'<animate attributeName="opacity" values="1;0.45;1" dur="3s" begin="{delay:.2f}s" repeatCount="indefinite"/></circle>')
+        p.append(f'<circle cx="{x}" cy="{y}" r="{r * 2.6:.1f}" fill="{t["accent"]}" opacity="0.12"/>'
+                 f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="{t["accent"]}">'
+                 f'<animate attributeName="r" values="{r:.1f};{r * 1.6:.1f};{r:.1f}" dur="3s" begin="{delay:.2f}s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="opacity" values="1;0.5;1" dur="3s" begin="{delay:.2f}s" repeatCount="indefinite"/></circle>')
+    for name, (dx, dy) in LEO_LABELS.items():
+        x, y, _ = star[name]
+        anchor = "start" if dx > 0 else "end"
+        p.append(f'<text x="{x + dx}" y="{y + dy}" text-anchor="{anchor}" font-family="{MONO}" '
+                 f'font-size="12" letter-spacing="1" fill="{t["muted"]}">{name}</text>')
+    zx, zy, _ = star["Zosma"]
+    p.append(f'<text x="{zx}" y="{zy - 22}" text-anchor="middle" font-family="{MONO}" font-size="13" '
+             f'letter-spacing="6" fill="{t["accent"]}" opacity="0.8">LEO</text>')
     for k, off in enumerate((0, 3.5)):
         p.append(f'<circle r="7" fill="{t["hi"]}" filter="url(#blur)">'
                  f'<animateMotion dur="7s" begin="{off}s" repeatCount="indefinite" rotate="auto"><mpath href="#route"/></animateMotion></circle>'
@@ -175,7 +201,7 @@ def hero(t):
     p.append(f'<g font-family="{MONO}" font-size="16" letter-spacing="3" fill="{t["accent"]}">'
              f'<circle cx="80" cy="83" r="5" fill="{t["accent"]}">'
              f'<animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/></circle>'
-             f'<text x="98" y="89">SYSTEMS &amp; AI ENGINEER · BENGALURU · IST +5:30</text></g>')
+             f'<text x="98" y="89">SYSTEMS &amp; AI ENGINEER · FOUNDER, AYVID · BENGALURU</text></g>')
     p.append(f'<text x="72" y="178" font-family="{SANS}" font-size="80" font-weight="800" '
              f'letter-spacing="-2" fill="url(#name)" textLength="760" lengthAdjust="spacingAndGlyphs">Likhith Manjunatha</text>')
     p.append(f'<text x="74" y="234" font-family="{SANS}" font-size="33" font-weight="500" fill="{t["text"]}">'
@@ -184,11 +210,11 @@ def hero(t):
 
     # terminal with cycling, typed lines
     tx, ty, tw, th = 72, 284, 760, 136
-    p.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="14" fill="{t["panel"]}" stroke="{t["line"]}"/>')
+    p.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="14" fill="{t["term"]}" stroke="{t["term_line"]}"/>')
     for k, c in enumerate(("#ff5f57", "#febc2e", "#28c840")):
         p.append(f'<circle cx="{tx + 22 + k * 18}" cy="{ty + 20}" r="5" fill="{c}" opacity="0.85"/>')
-    p.append(f'<text x="{tx + 82}" y="{ty + 25}" font-family="{MONO}" font-size="14" fill="{t["muted"]}">~/likhith — zsh</text>')
-    p.append(f'<line x1="{tx}" y1="{ty + 40}" x2="{tx + tw}" y2="{ty + 40}" stroke="{t["line"]}"/>')
+    p.append(f'<text x="{tx + 82}" y="{ty + 25}" font-family="{MONO}" font-size="14" fill="{t["term_muted"]}">~/likhith — zsh</text>')
+    p.append(f'<line x1="{tx}" y1="{ty + 40}" x2="{tx + tw}" y2="{ty + 40}" stroke="{t["term_line"]}"/>')
     CH = 10.8  # forced width per character, matches 18px monospace
     base_y = ty + 86
     n = len(HERO_LINES)
@@ -209,12 +235,12 @@ def hero(t):
                  + f'<text x="{x0}" y="{base_y}" font-family="{MONO}" font-size="18" clip-path="url(#c{i})" '
                    f'textLength="{width:.0f}" lengthAdjust="spacingAndGlyphs">'
                    f'<tspan fill="{t["accent"]}">{e(f"{label:<9}")}</tspan>'
-                   f'<tspan fill="{t["text"]}">{e(line)}</tspan></text>'
+                   f'<tspan fill="{t["term_text"]}">{e(line)}</tspan></text>'
                  + f'<rect y="{base_y - 16}" width="9" height="20" fill="{t["accent"]}" x="{x0 + (width if first else 0):.0f}">'
                  + key_anim("x", [(0, x0), (s, x0), (type_end, round(x0 + width)), (en, round(x0 + width))], dur)
                  + '<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1s" repeatCount="indefinite"/>'
                  + '</rect></g>')
-    p.append(f'<text x="{tx + 26}" y="{ty + th - 16}" font-family="{MONO}" font-size="14" fill="{t["muted"]}">'
+    p.append(f'<text x="{tx + 26}" y="{ty + th - 16}" font-family="{MONO}" font-size="14" fill="{t["term_muted"]}">'
              f'open to remote · likhith.ayvid.ai</text>')
     # scanline sweep
     p.append(f'<rect x="0" y="-80" width="{W}" height="80" fill="{t["accent"]}" opacity="0.035">'
