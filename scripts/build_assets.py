@@ -40,7 +40,7 @@ NUMBERS = [
     ("Top 0.16%", "LeetCode Guardian", "Rated 2,547 · #1,360 of 896,435"),
     ("12 / 16,000", "Nas Daily AI Residency", "Builders picked for Dubai"),
     ("Top 5 / 232", "CBR IISc AI Challenge", "Retina as a window to brain aging"),
-    ("0.2%", "Andon Agent", "Unsupported claims, vs 8.4% baseline"),
+    ("0.2%", "Andon Agent", "Unsupported claims, down from 8.4%"),
     ("2+ PB", "IEEE DataPort", "PySpark pipelines at 99.9% uptime"),
     ("<1 ms", "AYVID kill switch", "C++ risk control, <100ms routing"),
 ]
@@ -132,9 +132,10 @@ def hero(t):
              f'<animate attributeName="r" values="240;290;240" dur="9s" repeatCount="indefinite"/></circle>')
 
     # constellation on the right
-    nodes = [(905, 92), (980, 58), (1062, 104), (1150, 70), (1214, 132), (1120, 168),
-             (1008, 160), (942, 214), (1060, 236), (1176, 230), (1236, 300), (1110, 300),
-             (990, 286), (1200, 40)]
+    nodes = [(x, round(y * 0.78)) for x, y in [
+        (905, 92), (980, 58), (1062, 104), (1150, 70), (1214, 132), (1120, 168),
+        (1008, 160), (942, 214), (1060, 236), (1176, 230), (1236, 300), (1110, 300),
+        (990, 286), (1200, 40)]]
     edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 2), (2, 6), (6, 0), (6, 7), (7, 8),
              (8, 5), (8, 9), (9, 4), (9, 10), (10, 11), (11, 8), (11, 12), (12, 7), (3, 13), (13, 4)]
     p.append(f'<g stroke="{t["line"]}" stroke-width="1.2" opacity="0.9">')
@@ -160,24 +161,24 @@ def hero(t):
 
     # floating metric tags
     for k, tag in enumerate(HERO_TAGS):
-        x = 900 + (k % 3) * 118
-        y = 360 + (k // 3) * 44
-        w = chip_w(tag, 13) + 24
+        x = 868 + (k % 2) * 186
+        y = 300 + (k // 2) * 46
+        w = chip_w(tag, 15) + 28
         d0 = k * 0.6
         p.append(f'<g opacity="0.92"><animateTransform attributeName="transform" type="translate" '
                  f'values="0 0;0 -6;0 0" dur="4.8s" begin="{d0:.1f}s" repeatCount="indefinite"/>'
-                 f'<rect x="{x}" y="{y}" width="{w:.0f}" height="30" rx="15" fill="{t["panel"]}" stroke="{t["line"]}"/>'
-                 f'<text x="{x + w / 2:.0f}" y="{y + 20}" text-anchor="middle" font-family="{MONO}" '
-                 f'font-size="12.5" fill="{t["muted"]}">{e(tag)}</text></g>')
+                 f'<rect x="{x}" y="{y}" width="{w:.0f}" height="34" rx="17" fill="{t["panel"]}" stroke="{t["line"]}"/>'
+                 f'<text x="{x + w / 2:.0f}" y="{y + 22}" text-anchor="middle" font-family="{MONO}" '
+                 f'font-size="15" fill="{t["muted"]}">{e(tag)}</text></g>')
 
     # left: kicker, name, tagline
-    p.append(f'<g font-family="{MONO}" font-size="14" letter-spacing="3.2" fill="{t["accent"]}">'
+    p.append(f'<g font-family="{MONO}" font-size="16" letter-spacing="3" fill="{t["accent"]}">'
              f'<circle cx="80" cy="83" r="5" fill="{t["accent"]}">'
              f'<animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/></circle>'
-             f'<text x="96" y="88">SYSTEMS &amp; AI ENGINEER · BENGALURU · IST +5:30</text></g>')
+             f'<text x="98" y="89">SYSTEMS &amp; AI ENGINEER · BENGALURU · IST +5:30</text></g>')
     p.append(f'<text x="72" y="178" font-family="{SANS}" font-size="80" font-weight="800" '
              f'letter-spacing="-2" fill="url(#name)" textLength="760" lengthAdjust="spacingAndGlyphs">Likhith Manjunatha</text>')
-    p.append(f'<text x="74" y="232" font-family="{SANS}" font-size="30" font-weight="500" fill="{t["text"]}">'
+    p.append(f'<text x="74" y="234" font-family="{SANS}" font-size="33" font-weight="500" fill="{t["text"]}">'
              f'I build fast systems that hold up '
              f'<tspan fill="{t["accent"]}" font-style="italic">in production.</tspan></text>')
 
@@ -186,9 +187,9 @@ def hero(t):
     p.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="14" fill="{t["panel"]}" stroke="{t["line"]}"/>')
     for k, c in enumerate(("#ff5f57", "#febc2e", "#28c840")):
         p.append(f'<circle cx="{tx + 22 + k * 18}" cy="{ty + 20}" r="5" fill="{c}" opacity="0.85"/>')
-    p.append(f'<text x="{tx + 82}" y="{ty + 25}" font-family="{MONO}" font-size="12" fill="{t["muted"]}">~/likhith — zsh</text>')
+    p.append(f'<text x="{tx + 82}" y="{ty + 25}" font-family="{MONO}" font-size="14" fill="{t["muted"]}">~/likhith — zsh</text>')
     p.append(f'<line x1="{tx}" y1="{ty + 40}" x2="{tx + tw}" y2="{ty + 40}" stroke="{t["line"]}"/>')
-    CH = 10.3  # forced width per character, matches 17px monospace
+    CH = 10.8  # forced width per character, matches 18px monospace
     base_y = ty + 86
     n = len(HERO_LINES)
     dur = 4.0 * n
@@ -205,7 +206,7 @@ def hero(t):
         p.append(f'<g opacity="{1 if first else 0}">'
                  + key_anim("opacity", [(0, 0), (s, 0), (s + 0.001, 1), (en - 0.015, 1), (en, 0)], dur)
                  + f'<path d="M{tx + 26} {base_y - 13} l7 6.5 l-7 6.5" fill="none" stroke="{t["accent"]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
-                 + f'<text x="{x0}" y="{base_y}" font-family="{MONO}" font-size="17" clip-path="url(#c{i})" '
+                 + f'<text x="{x0}" y="{base_y}" font-family="{MONO}" font-size="18" clip-path="url(#c{i})" '
                    f'textLength="{width:.0f}" lengthAdjust="spacingAndGlyphs">'
                    f'<tspan fill="{t["accent"]}">{e(f"{label:<9}")}</tspan>'
                    f'<tspan fill="{t["text"]}">{e(line)}</tspan></text>'
@@ -213,7 +214,7 @@ def hero(t):
                  + key_anim("x", [(0, x0), (s, x0), (type_end, round(x0 + width)), (en, round(x0 + width))], dur)
                  + '<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1s" repeatCount="indefinite"/>'
                  + '</rect></g>')
-    p.append(f'<text x="{tx + 26}" y="{ty + th - 16}" font-family="{MONO}" font-size="12" fill="{t["muted"]}">'
+    p.append(f'<text x="{tx + 26}" y="{ty + th - 16}" font-family="{MONO}" font-size="14" fill="{t["muted"]}">'
              f'open to remote · likhith.ayvid.ai</text>')
     # scanline sweep
     p.append(f'<rect x="0" y="-80" width="{W}" height="80" fill="{t["accent"]}" opacity="0.035">'
@@ -226,7 +227,7 @@ def hero(t):
 
 # ---------------------------------------------------------------- numbers
 def numbers(t):
-    W, cols, tw, th, gap = 1280, 3, 404, 132, 26
+    W, cols, tw, th, gap = 960, 3, 302, 128, 19
     rows = (len(NUMBERS) + cols - 1) // cols
     top = 96
     H = top + rows * th + (rows - 1) * gap + 24
@@ -249,21 +250,21 @@ def numbers(t):
                  f'<clipPath id="t{i}"><rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="16"/></clipPath>'
                  f'<rect x="{x + 24}" y="{y}" width="120" height="2" fill="url(#sheen)" clip-path="url(#t{i})">'
                  f'<animate attributeName="x" values="{x - 120};{x + tw}" dur="3.6s" begin="{0.6 * i:.1f}s" repeatCount="indefinite"/></rect>'
-                 f'<text x="{x + 26}" y="{y + 62}" font-family="{SANS}" font-size="44" font-weight="800" '
+                 f'<text x="{x + 26}" y="{y + 62}" font-family="{SANS}" font-size="40" font-weight="800" '
                  f'letter-spacing="-1" fill="{t["accent"]}">{e(val)}</text>'
                  f'<text x="{x + 27}" y="{y + 92}" font-family="{SANS}" font-size="16" font-weight="600" fill="{t["text"]}">{e(k)}</text>'
-                 f'<text x="{x + 27}" y="{y + 114}" font-family="{SANS}" font-size="13.5" fill="{t["muted"]}">{e(sub)}</text>'
+                 f'<text x="{x + 27}" y="{y + 114}" font-family="{SANS}" font-size="14" fill="{t["muted"]}">{e(sub)}</text>'
                  f'</g>')
     return svg(W, H, "".join(p), "By the numbers: " + "; ".join(f"{v} {k}" for v, k, _ in NUMBERS))
 
 
 # ---------------------------------------------------------------- timeline
 def timeline(t):
-    W, H = 1280, 340
+    W, H = 960, 340
     axis_y = 168
-    x_start, x_end = 70, 1180
+    x_start, x_end = 30, 868
     n = len(TIMELINE)
-    xs = [x_start + 40 + i * (x_end - x_start - 80) / (n - 1) for i in range(n)]
+    xs = [120 + i * (820 - 120) / (n - 1) for i in range(n)]
     dur = 6.0
     p = [f'''<defs><linearGradient id="ax" x1="0" x2="1">
 <stop offset="0" stop-color="{t['line']}"/><stop offset="1" stop-color="{t['accent']}"/></linearGradient>
@@ -306,40 +307,41 @@ def timeline(t):
 
 # ---------------------------------------------------------------- stack
 def stack(t):
-    W = 1280
-    row_h, top, label_w = 58, 20, 190
-    H = top + len(STACK) * row_h + 10
+    W = 960
     p = []
-    k = 0
     total = sum(len(items) for _, items in STACK)
     dur = total * 0.35
+    k, y = 0, 8
     for r, (label, items) in enumerate(STACK):
-        y = top + r * row_h
-        p.append(f'<text x="8" y="{y + 25}" font-family="{MONO}" font-size="13" letter-spacing="2" fill="{t["accent"]}">{e(label.upper())}</text>')
-        x = label_w
+        p.append(f'<text x="8" y="{y + 16}" font-family="{MONO}" font-size="14" letter-spacing="2.5" fill="{t["accent"]}">{e(label.upper())}</text>')
+        y += 28
+        x = 8
         for it in items:
-            w = chip_w(it, 14.5) + 32
+            w = chip_w(it, 16) + 34
+            if x + w > W - 8:
+                x, y = 8, y + 48
             f = k / total
-            p.append(f'<g><rect x="{x:.0f}" y="{y + 2}" width="{w:.0f}" height="36" rx="18" fill="{t["panel"]}" stroke="{t["line"]}">'
+            p.append(f'<g><rect x="{x:.0f}" y="{y}" width="{w:.0f}" height="38" rx="19" fill="{t["panel"]}" stroke="{t["line"]}" stroke-width="1.2">'
                      + key_anim("stroke", [(0, t["line"]), (f, t["line"]), (f + 0.001, t["accent"]), (f + 0.08, t["line"])], dur)
                      + '</rect>'
-                     f'<text x="{x + w / 2:.0f}" y="{y + 25}" text-anchor="middle" font-family="{SANS}" font-size="14.5" font-weight="500" fill="{t["text"]}">{e(it)}</text></g>')
+                     f'<text x="{x + w / 2:.0f}" y="{y + 25}" text-anchor="middle" font-family="{SANS}" font-size="16" font-weight="500" fill="{t["text"]}">{e(it)}</text></g>')
             x += w + 10
             k += 1
-        p.append(f'<line x1="8" y1="{y + row_h - 6}" x2="{W - 8}" y2="{y + row_h - 6}" stroke="{t["grid"]}"/>' if r < len(STACK) - 1 else "")
+        y += 62
+    H = y - 10
     return svg(W, H, "".join(p), "Tech stack: " + "; ".join(f"{l}: {', '.join(i)}" for l, i in STACK))
 
 
 # ---------------------------------------------------------------- footer
 def footer(t):
-    W, H = 1280, 220
+    W, H = 960, 220
     # oscilloscope-style signal: a few path frames that morph into each other
     def wave(phase, amp):
         import math
         pts = []
-        for x in range(0, W + 1, 16):
+        for x in range(0, W + 1, 12):
             env = math.sin(math.pi * x / W)
-            y = 150 + amp * env * math.sin(x / 46 + phase) * math.cos(x / 170 - phase / 2)
+            y = 150 + amp * env * math.sin(x / 36 + phase) * math.cos(x / 130 - phase / 2)
             pts.append(f"{x} {y:.1f}")
         return "M" + " L".join(pts)
     frames = [wave(ph, a) for ph, a in ((0, 26), (1.6, 34), (3.2, 20), (4.8, 32), (6.283, 26))]

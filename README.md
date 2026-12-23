@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://likhith.ayvid.ai"><img alt="Portfolio" src="https://img.shields.io/badge/portfolio-likhith.ayvid.ai-cf8047?style=for-the-badge&labelColor=0a0a0a"></a>
-  <a href="https://linkedin.com/in/likhithmanjunath"><img alt="LinkedIn" src="https://img.shields.io/badge/linkedin-likhithmanjunath-cf8047?style=for-the-badge&labelColor=0a0a0a"></a>
+  <a href="https://linkedin.com/in/likhithmanjunath"><img alt="LinkedIn" src="https://img.shields.io/badge/linkedin-connect-cf8047?style=for-the-badge&labelColor=0a0a0a"></a>
   <a href="mailto:likhith@ayvid.ai"><img alt="Email" src="https://img.shields.io/badge/email-likhith%40ayvid.ai-cf8047?style=for-the-badge&labelColor=0a0a0a"></a>
   <a href="https://likhith.ayvid.ai/assets/Likhith_M_Resume.pdf"><img alt="Resume" src="https://img.shields.io/badge/resume-PDF-cf8047?style=for-the-badge&labelColor=0a0a0a"></a>
 </p>
